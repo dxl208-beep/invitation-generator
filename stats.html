@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邀请函使用统计</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        .card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .total {
+            font-size: 3em;
+            color: #ffd700;
+            text-align: center;
+            font-weight: bold;
+        }
+        .total-label {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 10px;
+        }
+        h2 { color: #ffd700; margin-bottom: 15px; font-size: 1.3em; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th { color: #ffd700; }
+        .bar {
+            height: 20px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        .refresh-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .refresh-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255,215,0,0.4); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 邀请函使用统计</h1>
+        
+        <div class="card">
+            <div class="total-label">总生成次数</div>
+            <div class="total" id="totalCount">-</div>
+        </div>
+        
+        <div class="card">
+            <h2>🏆 热门姓名 TOP 20</h2>
+            <table>
+                <thead>
+                    <tr><th>排名</th><th>姓名</th><th>次数</th><th>占比</th></tr>
+                </thead>
+                <tbody id="topNames"></tbody>
+            </table>
+        </div>
+        
+        <div class="card">
+            <h2>📅 最近 30 天趋势</h2>
+            <table>
+                <thead>
+                    <tr><th>日期</th><th>生成次数</th></tr>
+                </thead>
+                <tbody id="dateStats"></tbody>
+            </table>
+        </div>
+        
+        <button class="refresh-btn" onclick="loadStats()">🔄 刷新数据</button>
+    </div>
+    
+    <script>
+        async function loadStats() {
+            try {
+                // 使用相对路径，需要 nginx 配置反向代理
+                const res = await fetch('/count-api/stats');
+                const data = await res.json();
+                
+                // 更新总数
+                document.getElementById('totalCount').textContent = data.total;
+                
+                // 更新热门姓名
+                const topNames = document.getElementById('topNames');
+                topNames.innerHTML = data.byName.map(([name, count], i) => {
+                    const percent = ((count / data.total) * 100).toFixed(1);
+                    return `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>${name}</td>
+                            <td>${count}</td>
+                            <td><div class="bar" style="width: ${percent}%"></div></td>
+                        </tr>
+                    `;
+                }).join('');
+                
+                // 更新日期统计
+                const dateStats = document.getElementById('dateStats');
+                dateStats.innerHTML = data.byDate.map(([date, count]) => `
+                    <tr><td>${date}</td><td>${count}</td></tr>
+                `).reverse().join('');
+                
+            } catch (e) {
+                console.error('加载失败:', e);
+                document.getElementById('totalCount').textContent = '加载失败';
+            }
+        }
+        
+        // 页面加载时获取数据
+        loadStats();
+        
+        // 每 30 秒自动刷新
+        setInterval(loadStats, 30000);
+    </script>
+</body>
+</html>

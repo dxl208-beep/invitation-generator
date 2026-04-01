@@ -1,0 +1,16 @@
+{
+  "name": "乌托邦 VIP 邀请函生成器",
+  "short_name": "邀请函生成器",
+  "description": "在线制作个性化 VIP 邀请函",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "32x32",
+      "type": "image/x-icon"
+    }
+  ]
+}
